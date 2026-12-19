@@ -1,6 +1,6 @@
 /* Cuestionario CES-D: funcionamiento sin conexión */
 const PREF = 'cuestionario-cesd-';
-const CACHE = PREF + 'v6';
+const CACHE = PREF + 'v7';
 const ARCHIVOS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
 
 self.addEventListener('install', e => {
