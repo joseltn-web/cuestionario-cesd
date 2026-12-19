@@ -297,18 +297,32 @@ function vaciar(){
 let aviso=null;
 const instalada=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ua=navigator.userAgent||'',iOS=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),enFace=/FBAN|FBAV|FB_IAB|Instagram/i.test(ua);
+const android=/android/i.test(ua),sistema=/Edg\//.test(ua)?'edge':/Firefox\//.test(ua)?'firefox':'chrome';
+let ayuda=false;
+function comoInstalar(){
+  if(enFace)return 'Primero ábrela fuera de Facebook: toca los tres puntos de la pantalla y elige "Abrir en el navegador". Ahí podrás instalarla.';
+  if(iOS)return 'En iPhone o iPad: abre esta página en Safari, toca el botón Compartir (el cuadrito con la flecha hacia arriba) y luego "Agregar a inicio".';
+  if(android)return 'Toca los tres puntos, arriba a la derecha de la pantalla, y elige "Agregar a la pantalla principal" o "Instalar app".';
+  if(sistema=='firefox')return 'Para instalarla en la computadora, abre esta página en Google Chrome o en Microsoft Edge.';
+  if(sistema=='edge')return 'Haz clic en los tres puntos, arriba a la derecha, entra en "Aplicaciones" o "Más herramientas" y elige "Instalar este sitio como una aplicación".';
+  return 'Haz clic en los tres puntos, arriba a la derecha de Chrome, entra en "Enviar, guardar y compartir" y elige "Instalar página como app".';
+}
 function pintarInst(){
   const c=$('#inst'),b=$('#instBtn'),t=$('#instTxt');
-  if(instalada()||location.protocol==='file:'){c.hidden=true;return}
-  b.hidden=!aviso;c.hidden=false;
-  if(aviso)t.textContent='Tenla a mano en tu teléfono o computadora.';
-  else if(enFace)t.textContent='Primero ábrela fuera de Facebook: toca los tres puntos de la pantalla y elige "Abrir en el navegador". Ahí podrás instalarla.';
-  else if(iOS)t.textContent='En iPhone o iPad: abre esta página en Safari, toca el botón Compartir (el cuadrito con la flecha hacia arriba) y luego "Agregar a inicio".';
-  else c.hidden=true;
+  if(instalada()||location.protocol==='file:'||yaInst){c.hidden=true;return}
+  c.hidden=false;const directo=enFace||iOS;
+  b.hidden=directo||(ayuda&&!aviso);
+  t.textContent=directo||(ayuda&&!aviso)?comoInstalar():'Tenla a mano en tu teléfono o computadora.';
 }
+let yaInst=false;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();aviso=e;pintarInst()});
-addEventListener('appinstalled',()=>{aviso=null;pintarInst();contar('instalo','Instaló la app')});
-$('#instBtn').onclick=async()=>{if(!aviso)return;const a=aviso;aviso=null;a.prompt();try{await a.userChoice}catch(e){}pintarInst()};
+addEventListener('appinstalled',()=>{aviso=null;yaInst=true;pintarInst();contar('instalo','Instaló la app')});
+$('#instBtn').onclick=async()=>{
+  if(!aviso){ayuda=true;pintarInst();return}
+  const a=aviso;aviso=null;a.prompt();
+  try{await a.userChoice}catch(e){}
+  ayuda=true;pintarInst();
+};
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 nueva();ver('inicio');pintarInst();contar('',instalada()?'Abrió la app instalada':'Abrió la página',true);
 </script>
